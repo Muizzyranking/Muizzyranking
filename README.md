@@ -1,83 +1,72 @@
-# Muiz Oyebowale
- 
-Backend engineer. I build systems that hold up when things get real.
- 
-[muizzyranking.me](https://muizzyranking.me)
- 
-Most of what I've shipped is backend systems that can't afford to be wrong —
-payments, auth, job scheduling, reconciliation. I've also led full-stack
-teams when the job called for it. Backend is home base, not a boundary.
- 
----
- 
-## What I work with
+# Hi, I'm Muiz 👋
 
-**Languages:** Python, JavaScript, TypeScript, Bash, SQL  
-**Core:** Django, FastAPI, Django Ninja, Django REST Framework, Next Js, React
-**Data:** PostgreSQL, MongoDB, Redis, MySQL
-**Infrastructure:** Docker, Celery, Nginx, Gunicorn, Uvicorn
-**Auth:** JWT, OAuth, API Keys, Webhooks, RBAC
-**Tools:** Neovim, Git, Postman, Linux
- 
----
+I am a Software engineer. Backend is my specialty, and I work across the stack. I build APIs, background job systems, and AI integrations, mostly in Python, with Next.js and React on the frontend.
 
-## Things I have built
+I'm open to remote, hybrid, and on-site roles. I can start immediately.
 
-**[Settle](https://github.com/Muizzyranking/settle-be)** · [frontend](https://github.com/Muizzyranking/settle-fe)
-Payment collection infrastructure for Nigerian SMEs, built on Nomba's virtual
-account APIs. Every customer gets a dedicated account number so incoming
-transfers auto-reconcile — no more manually matching who paid what across
-a shared account. Idempotent webhook processing, an append-only ledger, and
-two separate SSE channels for real-time payment status. Built solo in under
-a week.
+## Projects
 
-**[Flint](https://github.com/Muizzyranking/flint)** · [frontend](https://github.com/Muizzyranking/flint-web)
-A background job scheduler built from scratch — no Celery, no Redis queue.
-An in-memory heap handles priority dispatch with aging, so low-priority jobs
-are mathematically guaranteed to eventually run instead of starving forever.
-A DAG engine handles job dependencies with cascade retry and cascade failure.
-Dead-letter queue with threshold alerting for jobs that fail for good.
+### Settle
 
-**[Galleria](https://github.com/Muizzyranking/gallerai)** · [frontend](https://github.com/Muizzyranking/gallerai-ui)
-Event photo platform using face recognition. Attendees scan their face once
-and get every photo they appear in, instead of scrolling through hundreds of
-images. RetinaFace + ArcFace running through Celery workers, embeddings
-stored in MongoDB, cosine similarity search across thousands of faces in
-under 100ms.
+**What it is:** A web app that helps a small business collect payments by bank transfer and see who has paid.
 
-**[Insighta Labs](https://github.com/Muizzyranking/insighta-backend)** · [web](https://github.com/Muizzyranking/insighta-web) · [CLI](https://github.com/Muizzyranking/insighta-cli)
-Demographic-intelligence API with a dual OAuth flow — standard cookie-based
-auth for the browser, and a full PKCE flow with a local callback server for
-the CLI. Short-lived JWTs paired with single-use hashed refresh tokens, and
-a rule-based natural-language query parser for filtering people by age,
-gender, and country from plain text.
+**How it works:** Each business gets its own bank account details through Nomba's Virtual Account API. It can also send a payment link to a customer. When the customer pays, Nomba sends a webhook (an automatic message from one system to another), and Settle matches the transfer to the right payment on its own. Processing is idempotent: if the same webhook arrives twice, the payment is not counted twice. The ledger is append-only: records are added and never edited, so every balance can be traced back to its records. Recurring billing follows the calendar.
 
----
+**Built with:** FastAPI, PostgreSQL, Redis, Next.js
 
-## Where I have worked
+### Insighta Labs
 
-**HNG Internship** — Finalist in a highly competitive, global backend
-internship. Tech lead over an 11-engineer team building an AI-agent tooling
-product, and built Insighta Labs solo. Before that, built the admin system
-and notification system for Sitelytics, a website analysis platform.
+**What it is:** An API that stores user and demographic data and lets a client search it.
 
-**Taskingdom** — Backend developer on a task-based gaming platform with
-real-money rewards. Built fraud prevention logic, a hybrid Redis/PostgreSQL
-state tracking system, and webhook integration for third-party game outcomes.
+**How it works:** A client can search with a plain-language query, for example "Nigerian males under the age of 20". A rule-based parser (no AI model) understands queries like this. A client can also upload a CSV file, and the API stores each row as a database entry. A single upload of 500k+ rows takes under 40 seconds. Sign-in works in the browser (cookie flow) and from the command line (OAuth with PKCE). Access tokens are short-lived JWTs, and refresh tokens are single-use and stored hashed.
 
-**Meerge Africa** — Owned the Supplier service from scratch. 500+ suppliers,
-a four-state approval workflow, JWT service-to-service auth, and 8 weeks as
-acting backend lead when the engineering lead left mid-project.
+### Flint
 
----
+**What it is:** A background job scheduler built from scratch. It does not use Celery or a Redis queue.
 
-## What I am exploring
+**How it works:** Jobs wait in an in-memory heap, ordered by priority. Aging raises the priority of a job the longer it waits, so low-priority jobs do not wait forever. A job can depend on other jobs (a dependency graph, also called a DAG), and a retry or a failure passes on to the jobs that depend on it. Jobs that keep failing go to a dead-letter queue (a holding place for failed jobs), and an alert fires when that queue reaches a set size.
 
-Systems that make hard problems boring — priority queues, reconciliation
-engines, real-time infra. Lately I'm curious about where AI-assisted tooling
-actually earns its place in a backend engineer's workflow, beyond
-autocomplete.
+**Built with:** FastAPI, PostgreSQL, Redis, Next.js
 
+### Wallet Service
+
+**What it is:** A wallet backend. A user holds a balance, adds money, and moves money between wallets.
+
+**How it works:** Deposits go through Paystack. Webhook processing is idempotent, so a repeated Paystack webhook does not credit a wallet twice. Transfers are atomic: all the database writes in a transfer succeed together, or none of them do. Users sign in with Google OAuth and use JWTs. Other services call the API with scoped API keys.
+
+**Built with:** Django, Django Ninja, PostgreSQL
+
+### Galleria
+
+**What it is:** An event photo platform that uses face recognition to match faces across photos.
+
+**How it works:** RetinaFace finds the faces in each uploaded photo. ArcFace turns each face into an embedding (a list of numbers that describes the face). Embeddings are stored in PostgreSQL, and vector search finds the closest matches to a face. A Celery pipeline processes uploads in the background.
+
+**Built with:** FastAPI, PostgreSQL, Redis, Celery, Next.js
+
+## Work
+
+- **Anvila**: An AI-agent manifest generator. A user describes an agent, the AI asks follow-up questions if the description lacks detail, then generates the files, and the user publishes them to GitHub. Led an 11-engineer team and shipped it in under a month. 100+ manifests were generated in the first week.
+- **Taskingdom**: A task-based gaming platform with real-money rewards. Moved heavy operations to Celery and Redis. Response time dropped from 2-3 seconds to under 100ms.
+- **Meerge Africa**: A food commerce platform with four services (Supplier, Delivery, Customer, Kitchen). Designed and led the Supplier service. Acted as backend lead for 8 weeks.
+
+## Stack
+
+- **Languages**: Python, TypeScript, JavaScript, SQL, Bash
+- **Backend**: Django, Django REST Framework, Django Ninja, FastAPI, Flask, Celery, REST APIs, JWT, OAuth, RBAC
+- **Frontend**: Next.js, React, Tailwind CSS, HTML, CSS
+- **Databases**: PostgreSQL, Redis, MySQL
+- **DevOps**: Docker, GitHub Actions, CI/CD, Nginx, Gunicorn, Uvicorn, AWS EC2, Linux, Git
+
+## Learning
+
+AI and machine learning.
+
+## Contact
+
+- Portfolio: [muizzyranking.me](https://muizzyranking.me)
+- LinkedIn: [linkedin.com/in/muizzyrankin](https://linkedin.com/in/muizzyrankin)
+- Email: oyebowaleabdulmuiz@gmail.com
 ---
 
 # Blog posts
@@ -91,5 +80,4 @@ autocomplete.
 
 ---
 
-<oyebowaleabdulmuiz@gmail.com> · [muizzyranking.me](https://muizzyranking.me) · [Twitter](https://twitter.com/muizzyranking)
 > :wq
